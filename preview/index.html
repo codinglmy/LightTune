@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LightTune 界面预览</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --surface-2:#f5f5f5;
+  --border:#e0e0e0;
+  --border-strong:#bdbdbd;
+  --text:#212121;
+  --text-2:#616161;
+  --text-3:#9e9e9e;
+  --accent:#3f51b5;
+  --accent-deep:#303f9f;
+  --accent-soft:#e8eaf6;
+  --radius:4px;
+  --stage-size:254px;
+  --spec-dim:#d5d9d7;
+  --font:"Roboto","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#252526;--surface-2:#303032;--border:#3e3e42;--border-strong:#5a5a5e;
+  --text:#f5f5f5;--text-2:#c8c8c8;--text-3:#9a9a9a;
+  --accent:#7986cb;--accent-deep:#3f51b5;--accent-soft:#343c5c;
+  --spec-dim:#3d4743;
+}
+[data-theme="dark"] body{background:#1b1b1c}
+[data-theme="dark"] .track.selected{background:#31374d}
+[data-theme="dark"] .track.current{color:#e0e4ff}
+[data-theme="dark"] .track.current .idx,
+[data-theme="dark"] .track.current .time{color:#b9c4ff}
+.theme-anim,.theme-anim body,.theme-anim *{
+  transition:background-color 240ms ease,color 240ms ease,border-color 240ms ease,box-shadow 240ms ease;
+}
+[data-theme="dark"] kbd{background:#333}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:#eceff1;font-family:var(--font);color:var(--text);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
+}
+svg{display:block}
+.icon{width:18px;height:18px;flex:none}
+.app{
+  position:relative;width:920px;height:560px;background:var(--bg);
+  border:1px solid var(--border-strong);border-radius:2px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.titlebar{
+  height:38px;flex:none;display:flex;align-items:center;gap:8px;
+  padding:0 10px 0 12px;border-bottom:1px solid var(--border);
+}
+.mark{
+  width:14px;height:14px;border:1.5px solid var(--text);border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.mark i{width:4px;height:4px;border-radius:50%;background:var(--text)}
+.app-name{font-size:13px;font-weight:500;white-space:nowrap}
+.spacer{flex:1}
+.tb-btn,.win-btn{
+  width:26px;height:26px;border:0;background:transparent;color:var(--text-2);
+  display:flex;align-items:center;justify-content:center;cursor:default;border-radius:50%;
+}
+.tb-btn:hover,.win-btn:hover{background:var(--surface-2);color:var(--text)}
+.tb-btn.active{background:var(--accent-soft);color:var(--accent)}
+.win-btn.close:hover{background:#c42b1c;color:#fff}
+.win-btns{display:flex;gap:2px}
+.main{display:flex;flex:1;min-height:0}
+.sidebar{
+  width:180px;flex:none;border-right:1px solid var(--border);
+  padding:14px 12px;display:flex;flex-direction:column;gap:2px;
+  overflow-y:auto;overflow-x:hidden;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:#c7c7c7;border-radius:3px}
+.sidebar::-webkit-scrollbar-thumb:hover{background:#a8a8a8}
+.sidebar-title{font-size:11px;color:var(--text-3);padding:0 10px 8px}
+.playlist-row{
+  height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 10px;border-radius:2px;font-size:13px;color:var(--text-2);cursor:pointer;
+}
+.playlist-row:hover{background:var(--surface-2)}
+.playlist-row.active{background:var(--accent-soft);color:var(--accent)}
+.playlist-row span:last-child{font-size:11px;color:var(--text-3)}
+.playlist-row.active span:last-child{color:var(--accent);opacity:.75}
+.library{flex:1;min-width:0;padding:18px 20px;overflow:hidden;display:flex;flex-direction:column}
+.library-head{flex:none;display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.library-head h2{margin:0;font-size:15px;font-weight:500}
+.library-head span{font-size:12px;color:var(--text-3)}
+.search{
+  flex:none;width:100%;height:32px;border-bottom:1px solid var(--border-strong);
+  display:flex;align-items:center;gap:8px;padding:0 2px;color:var(--text-3);margin-bottom:12px;
+}
+.search:focus-within{border-bottom-color:var(--accent)}
+.search input{
+  border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--text);width:100%;
+}
+.search input::placeholder{color:var(--text-3)}
+.search-clear{
+  width:20px;height:20px;flex:none;padding:0;border:0;border-radius:50%;
+  background:transparent;color:var(--text-3);display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.search-clear:hover{background:var(--surface-2);color:var(--text)}
+.search-clear[hidden]{display:none}
+.cols{
+  flex:none;display:flex;padding:0 8px 8px;color:var(--text-3);font-size:11px;border-bottom:1px solid var(--border);
+}
+.cols .idx{width:28px}.cols .title{flex:1}.cols .time{width:52px;text-align:right}
+.track{
+  display:flex;align-items:center;height:46px;padding:0 8px;border-bottom:1px solid var(--border);
+  border-radius:2px;cursor:pointer;font-size:13px;
+}
+.track:hover{background:var(--surface-2)}
+.track.selected{background:#eef1f8}
+.track.current{background:var(--accent-soft);color:var(--accent-deep);border-bottom-color:transparent}
+.track .idx{width:28px;font-size:11px;color:var(--text-3)}
+.track.current .idx{color:var(--accent)}
+.track .title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track.current .title{font-weight:500}
+.track .time{width:52px;text-align:right;font-size:12px;color:var(--text-3)}
+.track.current .time{color:var(--accent)}
+#trackList{flex:1;min-height:0;overflow-y:auto}
+#trackList::-webkit-scrollbar{width:6px}
+#trackList::-webkit-scrollbar-track{background:transparent}
+#trackList::-webkit-scrollbar-thumb{background:#c7c7c7;border-radius:3px}
+#trackList::-webkit-scrollbar-thumb:hover{background:#a8a8a8}
+.playerbar{
+  position:relative;height:88px;flex:none;border-top:1px solid var(--border);
+  padding:10px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+}
+.progress-row{display:flex;align-items:center;gap:10px;width:100%}
+.time{font-size:11px;color:var(--text-3);width:34px;flex:none}
+.time.right{text-align:right}
+.controls-row{display:flex;align-items:center;justify-content:center;height:34px}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px}
+.icon-btn{
+  width:28px;height:28px;border:0;background:transparent;color:var(--text-2);
+  display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-family:inherit;
+}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn.active{color:var(--accent);background:var(--accent-soft)}
+.icon-btn.muted{color:var(--text-3)}
+.mode-toast{
+  position:absolute;bottom:104px;left:50%;transform:translateX(-50%);
+  padding:5px 8px;border-radius:2px;background:#323232;color:#fff;font-size:11px;
+  white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:7;pointer-events:none;
+}
+.mode-toast[hidden]{display:none}
+.ripple{
+  position:absolute;width:20px;height:20px;border-radius:50%;pointer-events:none;z-index:20;
+  border:2px solid rgba(63,81,181,.55);background:rgba(63,81,181,.12);
+  animation:ripple 520ms ease-out forwards;
+}
+[data-theme="dark"] .ripple{border-color:rgba(121,134,203,.7);background:rgba(121,134,203,.15)}
+@keyframes ripple{
+  from{transform:translate(-50%,-50%) scale(.2);opacity:.85}
+  to{transform:translate(-50%,-50%) scale(4.5);opacity:0}
+}
+.playpause{
+  width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.playpause:hover{background:var(--accent-deep)}
+.playpause .icon{width:15px;height:15px}
+.playpause .i-pause{display:none}
+.playpause.is-playing .i-play{display:none}
+.playpause.is-playing .i-pause{display:block}
+.slider{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:3px;border-radius:2px;outline:0;
+  background:linear-gradient(to right,var(--accent) var(--fill,0%),#e0e0e0 var(--fill,0%));cursor:pointer;
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:9px;height:9px;border-radius:50%;
+  background:var(--accent);border:0;
+}
+.slider::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--accent);border:0}
+.volume-wrap{position:relative;display:flex;align-items:center}
+.volume-popup{
+  position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);
+  width:148px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:0 2px 8px rgba(0,0,0,.14);padding:9px 10px;z-index:6;
+  display:flex;align-items:center;gap:8px;
+}
+.volume-popup[hidden]{display:none}
+.volume-popup::after{
+  content:"";position:absolute;left:-5px;top:50%;width:8px;height:8px;
+  background:var(--bg);border-left:1px solid var(--border);border-bottom:1px solid var(--border);
+  transform:translateY(-50%) rotate(45deg);
+}
+.slider.volume{width:100%;flex:1}
+.volume-value{font-size:11px;color:var(--accent);width:32px;text-align:right;flex:none}
+.settings{
+  position:absolute;top:38px;right:100px;width:280px;background:var(--bg);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:0 2px 8px rgba(0,0,0,.14);z-index:5;padding:16px 18px 18px;
+}
+.settings[hidden]{display:none}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.settings-head span{font-size:14px;font-weight:500}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.setting-row:last-of-type{border-bottom:0}
+.setting-row small{display:block;font-size:11px;color:var(--text-3);margin-top:2px}
+.switch{
+  -webkit-appearance:none;appearance:none;width:34px;height:18px;border-radius:9px;
+  background:var(--border-strong);position:relative;cursor:pointer;flex:none;transition:background .15s;outline:0;
+}
+.switch::after{
+  content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;
+  background:#fff;transition:transform .15s;
+}
+.switch:checked{background:var(--accent)}
+.switch:checked::after{transform:translateX(16px)}
+.switch:focus-visible{box-shadow:0 0 0 2px var(--accent-soft)}
+.segmented{display:flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;flex:none}
+.segmented button{
+  border:0;background:transparent;font:inherit;font-size:11px;color:var(--text-2);padding:4px 8px;cursor:pointer;
+}
+.segmented button.active{background:var(--accent-soft);color:var(--accent)}
+.app.portrait{--stage-size:220px;width:420px;height:680px}
+.app.portrait .main{flex-direction:column}
+.app.portrait .sidebar{
+  width:100%;height:auto;flex:none;border-right:0;border-bottom:1px solid var(--border);
+  padding:8px 12px;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;
+}
+.app.portrait .sidebar::-webkit-scrollbar{height:0}
+.app.portrait .sidebar-title{display:none}
+.app.portrait .playlist-row{height:30px;flex:none;padding:0 10px;white-space:nowrap}
+.app.portrait .library{padding:14px 16px}
+.app.portrait .settings{width:280px;right:100px;top:38px}
+.app.portrait .volume-popup{left:50%;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%)}
+.app.portrait .volume-popup::after{
+  left:50%;top:auto;bottom:-5px;border-left:0;border-right:1px solid var(--border);
+  transform:translateX(-50%) rotate(45deg);
+}
+/* 播放模式图标 */
+.mode-icon{display:none}
+#shuffleBtn[data-mode="list"] .mode-list,
+#shuffleBtn[data-mode="single"] .mode-single,
+#shuffleBtn[data-mode="shuffle"] .mode-shuffle{display:block}
+/* 音乐详情 */
+.detail{
+  display:none;flex:1;min-height:0;position:relative;
+  flex-direction:column;align-items:center;justify-content:center;padding:0 32px 10px;
+}
+.app.detail-mode .main{display:none}
+.app.detail-mode .detail{display:flex}
+.app.detail-entering .detail{animation:detailIn 250ms ease-out}
+.app.detail-leaving .detail{animation:detailOut 250ms ease-in forwards}
+@keyframes detailIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes detailOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px)}}
+.detail-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative;padding-top:24px}
+.detail-switch{position:absolute;top:12px;right:16px;z-index:1}
+.detail-back{
+  position:absolute;top:12px;left:16px;z-index:1;display:flex;align-items:center;gap:6px;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);
+  padding:5px 9px;font:inherit;font-size:11px;color:var(--text-2);cursor:pointer;
+}
+.detail-back:hover{background:var(--surface-2);color:var(--text)}
+.detail-song{text-align:center;padding-bottom:18px;flex:none;max-width:100%}
+.detail-label{font-size:11px;color:var(--text-3);margin-bottom:6px}
+.detail-title{
+  font-size:16px;font-weight:500;color:var(--text);max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vinyl[hidden],.spectrum[hidden]{display:none}
+.vinyl{
+  width:var(--stage-size);height:var(--stage-size);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+  background:#1b1b1b;background-image:repeating-radial-gradient(circle at center,rgba(255,255,255,.05) 0 1px,transparent 1px 4px);
+  box-shadow:0 8px 22px rgba(0,0,0,.28);
+  animation:spin 5s linear infinite;animation-play-state:paused;
+}
+.vinyl::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 210deg,transparent 0 25%,rgba(255,255,255,.07) 32%,transparent 42% 100%);
+}
+.vinyl-label{
+  position:relative;width:74px;height:74px;border-radius:50%;background:#c62828;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.5px;
+}
+.vinyl-note{width:22px;height:22px;color:#fff}
+.spectrum{
+  flex:none;width:var(--stage-size);height:var(--stage-size);box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(8,18px);grid-template-rows:repeat(8,18px);
+  gap:6px;padding:34px;
+}
+.spectrum i{width:18px;height:18px;border-radius:3px;background:var(--spec-dim);transition:background 260ms ease}
+.spectrum i.on{background:#8fb9a6;animation:blip 220ms ease-out}
+.app.is-playing .vinyl{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blip{from{transform:scale(.78)}to{transform:scale(1)}}
+.app.portrait .detail{padding:0 20px 14px}
+.app.portrait .spectrum{padding:17px}
+.note{width:920px;margin-top:14px;color:var(--text-2);font-size:12px;line-height:1.7}
+.note b{font-weight:500;color:var(--text)}
+kbd{font-family:var(--font);font-size:11px;border:1px solid var(--border-strong);border-radius:2px;padding:1px 5px;background:#fff}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 5h2v14H7zM19 5L9 12l10 7z" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 5h2v14h-2zM5 5l10 7-10 7z" fill="currentColor"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4c5 0 5 10 10 10h2M18 14l3 3-3 3M4 17h4c2 0 3-2 4-4M14 9c1-1 2-2 4-2h2M18 4l3 3-3 3"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></symbol>
+  <symbol id="i-repeat-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3M11.5 10.5L13 9v8"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-portrait" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="6.5" y="3" width="11" height="18" rx="1.5"/></symbol>
+  <symbol id="i-landscape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="1.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41L9.25 5.35c-.59.24-1.13.56-1.62.94L5.24 5.33c-.22-.08-.47 0-.59.22L2.73 8.87c-.11.2-.06.47.14.61l2.03 1.58c-.04.3-.06.62-.06.94s.02.64.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .43-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.49-.12-.61l-2.02-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="titlebar">
+    <span class="mark"><i></i></span>
+    <span class="app-name">LightTune</span>
+    <div class="spacer"></div>
+    <button class="tb-btn" id="orientationBtn" data-i18n-title="toPortrait" title="切换为竖屏模式"><svg class="icon"><use id="orientationIcon" href="#i-portrait"/></svg></button>
+    <button class="tb-btn" id="settingsBtn" data-i18n-title="settingsTitle" title="设置"><svg class="icon"><use href="#i-gear"/></svg></button>
+    <div class="win-btns">
+      <button class="win-btn" title="最小化"><svg class="icon" style="width:14px;height:14px"><use href="#i-min"/></svg></button>
+      <button class="win-btn" title="最大化"><svg class="icon" style="width:13px;height:13px"><use href="#i-max"/></svg></button>
+      <button class="win-btn close" title="关闭"><svg class="icon" style="width:13px;height:13px"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-title" data-i18n="playlist">歌单</div>
+      <div class="playlist-row active" data-playlist="0"><span data-i18n="pl_local">本地曲库</span><span>6</span></div>
+      <div class="playlist-row" data-playlist="1"><span data-i18n="pl_fav">我喜欢的</span><span>12</span></div>
+      <div class="playlist-row" data-playlist="2"><span data-i18n="pl_recent">最近播放</span><span>23</span></div>
+      <div class="playlist-row" data-playlist="3"><span data-i18n="pl_night">深夜通勤</span><span>8</span></div>
+      <div class="playlist-row" data-playlist="4"><span data-i18n="pl_weekend">周末清单</span><span>6</span></div>
+      <div class="playlist-row" data-playlist="5"><span data-i18n="pl_drive">开车必听</span><span>31</span></div>
+      <div class="playlist-row" data-playlist="6"><span data-i18n="pl_rain">雨天氛围</span><span>14</span></div>
+      <div class="playlist-row" data-playlist="7"><span data-i18n="pl_coffee">咖啡馆</span><span>18</span></div>
+      <div class="playlist-row" data-playlist="8"><span data-i18n="pl_classic">经典重现</span><span>27</span></div>
+      <div class="playlist-row" data-playlist="9"><span data-i18n="pl_oldies">老歌收藏</span><span>42</span></div>
+      <div class="playlist-row" data-playlist="10"><span data-i18n="pl_jazz">爵士小调</span><span>16</span></div>
+      <div class="playlist-row" data-playlist="11"><span data-i18n="pl_lounge">轻音乐</span><span>19</span></div>
+      <div class="playlist-row" data-playlist="12"><span data-i18n="pl_workout">健身节拍</span><span>25</span></div>
+      <div class="playlist-row" data-playlist="13"><span data-i18n="pl_reading">阅读背景</span><span>11</span></div>
+      <div class="playlist-row" data-playlist="14"><span data-i18n="pl_sleep">睡前故事</span><span>9</span></div>
+      <div class="playlist-row" data-playlist="15"><span data-i18n="pl_roadtrip">公路旅行</span><span>33</span></div>
+      <div class="playlist-row" data-playlist="16"><span data-i18n="pl_party">派对热歌</span><span>21</span></div>
+      <div class="playlist-row" data-playlist="17"><span data-i18n="pl_chill">放松时刻</span><span>15</span></div>
+      <div class="playlist-row" data-playlist="18"><span data-i18n="pl_y2k">千禧回忆</span><span>28</span></div>
+      <div class="playlist-row" data-playlist="19"><span data-i18n="pl_covers">翻唱合集</span><span>13</span></div>
+    </aside>
+
+    <section class="library">
+      <div class="library-head">
+        <h2 id="libTitle">本地曲库</h2>
+        <span id="libCount">6 首 · 3 个文件夹</span>
+      </div>
+      <label class="search">
+        <svg class="icon" style="width:14px;height:14px"><use href="#i-search"/></svg>
+        <input id="search" type="text" data-i18n-ph="search" placeholder="搜索本地音乐" aria-label="搜索本地音乐">
+        <button type="button" class="search-clear" id="searchClear" data-i18n-title="clearSearch" title="清除搜索" hidden><svg class="icon" style="width:14px;height:14px"><use href="#i-close"/></svg></button>
+      </label>
+      <div class="cols">
+        <span class="idx">#</span>
+        <span class="title" data-i18n="colTitle">标题</span>
+        <span class="time" data-i18n="colDuration">时长</span>
+      </div>
+      <div id="trackList"></div>
+    </section>
+  </div>
+
+  <section class="detail" id="detail">
+    <button class="detail-back" id="detailBack"><svg class="icon" style="width:14px;height:14px"><use href="#i-back"/></svg><span data-i18n="backToList">返回歌单</span></button>
+    <div class="segmented detail-switch">
+      <button class="active" data-effect="vinyl" data-i18n="effectVinyl">黑胶</button>
+      <button data-effect="spectrum" data-i18n="effectSpectrum">频谱</button>
+    </div>
+    <div class="detail-stage">
+      <div class="vinyl" id="vinyl"><div class="vinyl-label"><svg class="icon vinyl-note"><use href="#i-note"/></svg></div></div>
+      <div class="spectrum" id="spectrum" hidden></div>
+    </div>
+    <div class="detail-song">
+      <div class="detail-label" data-i18n="nowPlaying">正在播放</div>
+      <div class="detail-title" id="detailTitle">爱情错觉 - 王娅</div>
+    </div>
+  </section>
+
+  <div class="settings" id="settingsPanel" hidden>
+    <div class="settings-head">
+      <span data-i18n="settings">设置</span>
+      <button class="icon-btn" id="closeSettings" title="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="setting-row">
+      <span><span data-i18n="setLang">界面语言</span><small data-i18n="setLangSub">Language</small></span>
+      <div class="segmented" id="langSwitch">
+        <button class="active" data-lang="zh">中文</button>
+        <button data-lang="en">English</button>
+      </div>
+    </div>
+    <label class="setting-row">
+      <span><span data-i18n="setTheme">深色主题</span><small data-i18n="setThemeSub">切换明暗配色</small></span>
+      <input type="checkbox" class="switch" id="themeSwitch">
+    </label>
+    <label class="setting-row">
+      <span><span data-i18n="setAuto">启动时自动播放</span><small data-i18n="setAutoSub">打开软件后继续上次进度</small></span>
+      <input type="checkbox" class="switch" checked>
+    </label>
+    <label class="setting-row">
+      <span><span data-i18n="setBackground">关闭应用后继续播放</span><small data-i18n="setBackgroundSub">在后台保持音乐播放</small></span>
+      <input type="checkbox" class="switch">
+    </label>
+  </div>
+
+  <div class="playerbar">
+    <div class="progress-row">
+      <span class="time" id="elapsed">1:42</span>
+      <input class="slider" id="progress" type="range" min="0" max="252" value="102" aria-label="播放进度">
+      <span class="time right" id="duration">4:12</span>
+    </div>
+    <div class="controls-row">
+      <div class="controls">
+        <button class="icon-btn" id="shuffleBtn" data-mode="list" title="列表循环">
+          <svg class="icon mode-icon mode-list"><use href="#i-repeat"/></svg>
+          <svg class="icon mode-icon mode-single"><use href="#i-repeat-one"/></svg>
+          <svg class="icon mode-icon mode-shuffle"><use href="#i-shuffle"/></svg>
+        </button>
+        <button class="icon-btn" id="prevBtn" data-i18n-title="prev" title="上一曲"><svg class="icon"><use href="#i-prev"/></svg></button>
+        <button class="playpause" id="playBtn" title="播放 / 暂停">
+          <svg class="icon i-play"><use href="#i-play"/></svg>
+          <svg class="icon i-pause"><use href="#i-pause"/></svg>
+        </button>
+        <button class="icon-btn" id="nextBtn" data-i18n-title="next" title="下一曲"><svg class="icon"><use href="#i-next"/></svg></button>
+        <div class="volume-wrap">
+          <button class="icon-btn" id="volumeBtn" data-i18n-title="volume" title="音量"><svg class="icon"><use href="#i-volume"/></svg></button>
+          <div class="volume-popup" id="volumePopup" hidden>
+            <input class="slider volume" id="volume" type="range" min="0" max="100" value="62" aria-label="音量">
+            <span class="volume-value" id="volumeValue">62%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mode-toast" id="modeToast" hidden></div>
+  </div>
+</div>
+
+<div class="note">
+  <b>预览说明：</b>视觉基线为 MaterialDesignThemes 3.2.0（MD2）。模式提示位于整个播放条上方并居中；频谱无底色、8×8 方块自下向上舒缓跳动，偶尔只亮 1 格；黑胶中心为红色音符。双击播放条空白处进出详情页时有淡入淡出位移过渡，双击播放条、动画区、曲目或切歌按钮会在鼠标位置产生较小光圈波纹；搜索栏有文字时末尾出现清除按钮。
+</div>
+
+<script>
+const tracks = [
+  {name:"爱情错觉 - 王娅",duration:"4:12",seconds:252},
+  {name:"擦肩而过 - 宇桐非 胡雯",duration:"4:36",seconds:276},
+  {name:"夜航西飞 - 林默",duration:"4:21",seconds:261},
+  {name:"晨雾 - 陈屿",duration:"3:48",seconds:228},
+  {name:"旧城慢板 - 周末乐队",duration:"5:12",seconds:312},
+  {name:"雨落之前 - 许安",duration:"3:35",seconds:215},
+  {name:"童话 - 光良",duration:"4:06",seconds:246},
+  {name:"断点 - 张敬轩",duration:"4:32",seconds:272},
+  {name:"心如止水 - Ice Paper",duration:"3:29",seconds:209},
+  {name:"起风了 - 买辣椒也用券",duration:"5:26",seconds:326},
+  {name:"年少有为 - 李荣浩",duration:"4:41",seconds:281},
+  {name:"晴天 - 周杰伦",duration:"4:29",seconds:269},
+  {name:"安和桥 - 宋冬野",duration:"4:53",seconds:293},
+  {name:"斑马，斑马 - 宋冬野",duration:"4:19",seconds:259},
+  {name:"董小姐 - 宋冬野",duration:"4:12",seconds:252},
+  {name:"南山南 - 马頔",duration:"4:38",seconds:278},
+  {name:"我在人民广场吃炸鸡 - 阿肆",duration:"3:52",seconds:232},
+  {name:"旅行的意义 - 陈绮贞",duration:"4:05",seconds:245},
+  {name:"小半 - 陈粒",duration:"3:58",seconds:238},
+  {name:"奇妙能力歌 - 陈粒",duration:"4:11",seconds:251},
+  {name:"易燃易爆炸 - 陈粒",duration:"3:44",seconds:224},
+  {name:"理想 - 赵雷",duration:"4:47",seconds:287},
+  {name:"成都 - 赵雷",duration:"4:21",seconds:261},
+  {name:"南方姑娘 - 赵雷",duration:"5:02",seconds:302},
+  {name:"我们的时光 - 赵雷",duration:"4:16",seconds:256},
+  {name:"平凡之路 - 朴树",duration:"5:04",seconds:304},
+  {name:"那些花儿 - 朴树",duration:"4:52",seconds:292},
+  {name:"清白之年 - 朴树",duration:"4:36",seconds:276},
+  {name:"山丘 - 李宗盛",duration:"5:18",seconds:318},
+  {name:"给自己的歌 - 李宗盛",duration:"4:44",seconds:284}
+];
+const playlists = [
+  {key:"local",count:6},{key:"fav",count:12},{key:"recent",count:23},
+  {key:"night",count:8},{key:"weekend",count:6},{key:"drive",count:31},
+  {key:"rain",count:14},{key:"coffee",count:18},{key:"classic",count:27},
+  {key:"oldies",count:42},{key:"jazz",count:16},{key:"lounge",count:19},
+  {key:"workout",count:25},{key:"reading",count:11},{key:"sleep",count:9},
+  {key:"roadtrip",count:33},{key:"party",count:21},{key:"chill",count:15},
+  {key:"y2k",count:28},{key:"covers",count:13}
+];
+const dict = {
+  zh:{
+    search:"搜索本地音乐",clearSearch:"清除搜索",playlist:"歌单",
+    pl_local:"本地曲库",pl_fav:"我喜欢的",pl_recent:"最近播放",pl_night:"深夜通勤",pl_weekend:"周末清单",
+    pl_drive:"开车必听",pl_rain:"雨天氛围",pl_coffee:"咖啡馆",pl_classic:"经典重现",pl_oldies:"老歌收藏",
+    pl_jazz:"爵士小调",pl_lounge:"轻音乐",pl_workout:"健身节拍",pl_reading:"阅读背景",pl_sleep:"睡前故事",
+    pl_roadtrip:"公路旅行",pl_party:"派对热歌",pl_chill:"放松时刻",pl_y2k:"千禧回忆",pl_covers:"翻唱合集",
+    colTitle:"标题",colDuration:"时长",
+    settings:"设置",settingsTitle:"设置",toPortrait:"切换为竖屏模式",toLandscape:"切换为横屏模式",
+    setLang:"界面语言",setLangSub:"Language",setTheme:"深色主题",setThemeSub:"切换明暗配色",setAuto:"启动时自动播放",setAutoSub:"打开软件后继续上次进度",
+    setBackground:"关闭应用后继续播放",setBackgroundSub:"在后台保持音乐播放",
+    modeList:"列表循环",modeSingle:"单曲循环",modeShuffle:"随机播放",
+    prev:"上一曲",play:"播放",pause:"暂停",next:"下一曲",volume:"音量",
+    nowPlaying:"正在播放",effectVinyl:"黑胶",effectSpectrum:"频谱",backToList:"返回歌单"
+  },
+  en:{
+    search:"Search local music",clearSearch:"Clear search",playlist:"Playlists",
+    pl_local:"Local library",pl_fav:"Liked songs",pl_recent:"Recently played",pl_night:"Night commute",pl_weekend:"Weekend mix",
+    pl_drive:"Driving",pl_rain:"Rainy day",pl_coffee:"Coffee house",pl_classic:"Classics",pl_oldies:"Oldies",
+    pl_jazz:"Jazz",pl_lounge:"Lounge",pl_workout:"Workout",pl_reading:"Reading",pl_sleep:"Sleep",
+    pl_roadtrip:"Road trip",pl_party:"Party",pl_chill:"Chill",pl_y2k:"Y2K hits",pl_covers:"Covers",
+    colTitle:"Title",colDuration:"Duration",
+    settings:"Settings",settingsTitle:"Settings",toPortrait:"Switch to portrait",toLandscape:"Switch to landscape",
+    setLang:"Interface language",setLangSub:"Language",setTheme:"Dark theme",setThemeSub:"Switch between light and dark",setAuto:"Auto play on startup",setAutoSub:"Resume last position at launch",
+    setBackground:"Keep playing after closing",setBackgroundSub:"Continue playback in background",
+    modeList:"Repeat all",modeSingle:"Repeat one",modeShuffle:"Shuffle",
+    prev:"Previous",play:"Play",pause:"Pause",next:"Next",volume:"Volume",
+    nowPlaying:"Now playing",effectVinyl:"Vinyl",effectSpectrum:"Spectrum",backToList:"Back to library"
+  }
+};
+let current=0, selected=-1, playing=false, elapsed=102, lang="zh", activePlaylist=0, portrait=false;
+let lastVolume=62, volumePinned=false, hideTimer=null, toastTimer=null, themeTimer=null, effect="vinyl", detailBusy=false;
+let spectrumLevels=Array(8).fill(4);
+const modes=["list","single","shuffle"];
+const $ = id => document.getElementById(id);
+const list=$("trackList"), progress=$("progress"), volume=$("volume"), playBtn=$("playBtn");
+const shuffleBtn=$("shuffleBtn"), volumeBtn=$("volumeBtn"), volumePopup=$("volumePopup");
+
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function countText(){
+  const n=playlists[activePlaylist].count;
+  return lang==="zh" ? n+" 首"+(activePlaylist===0?" · 3 个文件夹":"") : n+" tracks"+(activePlaylist===0?" · 3 folders":"");
+}
+function buildList(){
+  list.innerHTML = tracks.map((t,i)=>
+    `<div class="track${i===current?" current":""}${i===selected?" selected":""}" data-i="${i}">
+       <span class="idx">${i+1}</span><span class="title">${t.name}</span><span class="time">${t.duration}</span>
+     </div>`).join("");
+  list.querySelectorAll(".track").forEach(row=>{
+    row.addEventListener("click",()=>{selected=Number(row.dataset.i);render();});
+    row.addEventListener("dblclick",e=>{
+      spawnRipple(e);
+      selected=current=Number(row.dataset.i);elapsed=0;render();setPlaying(true);
+    });
+  });
+}
+function render(){
+  const t=tracks[current];
+  $("libTitle").textContent=dict[lang]["pl_"+playlists[activePlaylist].key];
+  $("libCount").textContent=countText();
+  $("duration").textContent=t.duration;
+  progress.max=t.seconds;
+  progress.value=Math.min(elapsed,t.seconds);
+  progress.style.setProperty("--fill",(progress.value/t.seconds*100)+"%");
+  $("elapsed").textContent=fmt(progress.value);
+  $("detailTitle").textContent=t.name;
+  list.querySelectorAll(".track").forEach((row,i)=>{
+    row.classList.toggle("current",i===current);
+    row.classList.toggle("selected",i===selected);
+  });
+}
+function setPlaying(v){
+  playing=v;
+  playBtn.classList.toggle("is-playing",v);
+  playBtn.title=dict[lang][v?"pause":"play"];
+  $("app").classList.toggle("is-playing",v);
+}
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;if(dict[lang][key])el.textContent=dict[lang][key];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    el.placeholder=dict[lang][el.dataset.i18nPh];el.setAttribute("aria-label",dict[lang][el.dataset.i18nPh]);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el=>{
+    const key=el.dataset.i18nTitle;
+    el.title=(key==="toPortrait"||key==="toLandscape") ? dict[lang][portrait?"toLandscape":"toPortrait"] : dict[lang][key];
+  });
+  setMode(shuffleBtn.dataset.mode||"list");
+  render();setPlaying(playing);
+}
+function setMode(m){
+  shuffleBtn.dataset.mode=m;
+  shuffleBtn.title=dict[lang]["mode"+m.charAt(0).toUpperCase()+m.slice(1)];
+}
+function step(dir){
+  const m=shuffleBtn.dataset.mode||"list";
+  if(m==="shuffle") current=Math.floor(Math.random()*tracks.length);
+  else if(m==="list") current=(current+dir+tracks.length)%tracks.length;
+  elapsed=0;render();setPlaying(true);
+}
+function buildSpectrum(){
+  $("spectrum").innerHTML="<i></i>".repeat(64);
+  paintSpectrum();
+  setInterval(()=>{
+    if(!playing||effect!=="spectrum")return;
+    spectrumLevels=spectrumLevels.map(v=>{
+      if(Math.random()<0.12)return v;
+      const target=Math.random()<0.2 ? 1 : 2+Math.floor(Math.random()*7);
+      return v+(target>v?1:target<v?-1:0);
+    });
+    paintSpectrum();
+  },250);
+}
+function paintSpectrum(){
+  const cells=$("spectrum").children;
+  for(let c=0;c<8;c++){
+    for(let r=0;r<8;r++){
+      cells[r*8+c].classList.toggle("on",7-r<spectrumLevels[c]);
+    }
+  }
+}
+function spawnRipple(e){
+  const app=$("app"),r=app.getBoundingClientRect();
+  const d=document.createElement("div");
+  d.className="ripple";
+  d.style.left=(e.clientX-r.left)+"px";
+  d.style.top=(e.clientY-r.top)+"px";
+  app.appendChild(d);
+  setTimeout(()=>d.remove(),560);
+}
+function toggleDetail(){
+  if(detailBusy)return;
+  const app=$("app"),entering=!app.classList.contains("detail-mode");
+  detailBusy=true;
+  app.classList.add(entering?"detail-entering":"detail-leaving");
+  if(entering)app.classList.add("detail-mode");
+  $("settingsPanel").hidden=true;$("settingsBtn").classList.remove("active");
+  setTimeout(()=>{
+    if(!entering)app.classList.remove("detail-mode");
+    app.classList.remove("detail-entering","detail-leaving");
+    detailBusy=false;
+  },260);
+}
+function updateVolume(){
+  volume.style.setProperty("--fill",volume.value+"%");
+  volumeBtn.classList.toggle("muted",Number(volume.value)===0);
+  $("volumeValue").textContent=volume.value+"%";
+}
+function showVolume(clear){if(clear!==false)clearTimeout(hideTimer);volumePopup.hidden=false;}
+function queueHide(delay){
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>{if(!volumePinned)volumePopup.hidden=true;},delay);
+}
+function wheelVolume(e){
+  e.preventDefault();
+  const v=Number(volume.value)+(e.deltaY<0?5:-5);
+  volume.value=Math.max(0,Math.min(100,v));
+  if(Number(volume.value)>0)lastVolume=Number(volume.value);
+  updateVolume();showVolume(false);queueHide(1300);
+}
+
+buildList();buildSpectrum();applyLang();setPlaying(false);updateVolume();
+
+playBtn.addEventListener("click",()=>setPlaying(!playing));
+$("prevBtn").addEventListener("click",e=>{spawnRipple(e);step(-1);});
+$("nextBtn").addEventListener("click",e=>{spawnRipple(e);step(1);});
+shuffleBtn.addEventListener("click",()=>{
+  const i=modes.indexOf(shuffleBtn.dataset.mode||"list");
+  const m=modes[(i+1)%modes.length];
+  setMode(m);
+  const toast=$("modeToast");
+  toast.textContent=dict[lang]["mode"+m.charAt(0).toUpperCase()+m.slice(1)];
+  toast.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{toast.hidden=true;},1200);
+});
+progress.addEventListener("input",()=>{
+  elapsed=Number(progress.value);
+  progress.style.setProperty("--fill",(elapsed/progress.max*100)+"%");
+  $("elapsed").textContent=fmt(elapsed);
+});
+volumeBtn.addEventListener("click",e=>{
+  e.stopPropagation();
+  volumePinned=!volumePinned;
+  if(volumePinned)showVolume(false);else queueHide(400);
+});
+volume.addEventListener("input",()=>{
+  lastVolume=Number(volume.value)||lastVolume;updateVolume();showVolume(false);queueHide(1500);
+});
+volumeBtn.addEventListener("wheel",wheelVolume,{passive:false});
+volumePopup.addEventListener("wheel",wheelVolume,{passive:false});
+document.querySelector(".playerbar").addEventListener("wheel",wheelVolume,{passive:false});
+document.addEventListener("click",e=>{
+  if(volumePopup.hidden)return;
+  if(volumePopup.contains(e.target)||volumeBtn.contains(e.target))return;
+  volumePinned=false;volumePopup.hidden=true;
+});
+document.addEventListener("click",e=>{
+  const p=$("settingsPanel"),btn=$("settingsBtn");
+  if(p.hidden)return;
+  if(p.contains(e.target)||btn.contains(e.target))return;
+  p.hidden=true;btn.classList.remove("active");
+});
+$("orientationBtn").addEventListener("click",()=>{
+  portrait=!portrait;
+  $("app").classList.toggle("portrait",portrait);
+  $("orientationBtn").title=dict[lang][portrait?"toLandscape":"toPortrait"];
+  $("orientationIcon").setAttribute("href",portrait?"#i-landscape":"#i-portrait");
+  document.querySelector(".note").style.width=portrait?"420px":"920px";
+});
+$("settingsBtn").addEventListener("click",()=>{
+  const p=$("settingsPanel");p.hidden=!p.hidden;
+  $("settingsBtn").classList.toggle("active",!p.hidden);
+});
+$("closeSettings").addEventListener("click",()=>{
+  $("settingsPanel").hidden=true;$("settingsBtn").classList.remove("active");
+});
+document.querySelectorAll("#langSwitch button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("#langSwitch button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");lang=btn.dataset.lang;applyLang();
+  });
+});
+$("themeSwitch").addEventListener("change",e=>{
+  const root=document.documentElement;
+  root.classList.add("theme-anim");
+  root.dataset.theme=e.target.checked?"dark":"light";
+  clearTimeout(themeTimer);
+  themeTimer=setTimeout(()=>root.classList.remove("theme-anim"),260);
+});
+document.querySelectorAll(".playlist-row").forEach(row=>{
+  row.addEventListener("click",()=>{
+    document.querySelectorAll(".playlist-row").forEach(r=>r.classList.remove("active"));
+    row.classList.add("active");activePlaylist=Number(row.dataset.playlist);render();
+  });
+});
+function filterTracks(q){
+  list.querySelectorAll(".track").forEach((row,i)=>{
+    const t=tracks[i];
+    row.style.display=(!q||t.name.toLowerCase().includes(q))?"flex":"none";
+  });
+}
+$("search").addEventListener("input",e=>{
+  $("searchClear").hidden=!e.target.value;
+  filterTracks(e.target.value.trim().toLowerCase());
+});
+$("searchClear").addEventListener("click",()=>{
+  const s=$("search");
+  s.value="";$("searchClear").hidden=true;filterTracks("");s.focus();
+});
+document.querySelector(".playerbar").addEventListener("dblclick",e=>{
+  if(e.target.closest("button,input,.volume-popup,.volume-wrap,.mode-wrap"))return;
+  spawnRipple(e);toggleDetail();
+});
+$("detailBack").addEventListener("click",toggleDetail);
+document.querySelector(".detail-stage").addEventListener("dblclick",e=>{
+  spawnRipple(e);
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=e.clientX-r.left;
+  if(x<r.width/3)step(-1);
+  else if(x>r.width*2/3)step(1);
+  else setPlaying(!playing);
+});
+document.querySelectorAll(".detail-switch button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".detail-switch button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");effect=btn.dataset.effect;
+    $("vinyl").hidden=effect!=="vinyl";$("spectrum").hidden=effect!=="spectrum";
+  });
+});
+document.querySelector(".sidebar").addEventListener("wheel",e=>{
+  const sb=e.currentTarget;
+  if(!portrait)return; // 横屏交给浏览器原生纵向滚动
+  if(sb.scrollWidth<=sb.clientWidth)return;
+  const delta=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  const next=sb.scrollLeft+delta;
+  if((delta<0&&sb.scrollLeft>0)||(delta>0&&sb.scrollLeft<sb.scrollWidth-sb.clientWidth))e.preventDefault();
+  sb.scrollLeft=next;
+},{passive:false});
+</script>
+</body>
+</html>

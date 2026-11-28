@@ -1,0 +1,40 @@
+# Visual Studio 用户配置与缓存
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# 构建产物
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.pdb
+*.cache
+
+# NuGet
+packages/
+*.nupkg
+project.assets.json
+*.nuget.g.props
+*.nuget.g.targets
+
+# 数据库（运行时生成，含用户数据，不入库）
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 测试备份与用户音乐
+test-data-backup/
+music/*
+!music/.gitkeep
+
+# 工作区元数据
+.workbuddy/
+
+# 系统文件
+Thumbs.db
+desktop.ini
+.DS_Store

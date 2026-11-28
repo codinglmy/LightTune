@@ -1,0 +1,108 @@
+<UserControl x:Class="LightTune.Views.SettingsPopup"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LightTune.Localization"
+             FontFamily="Roboto,Segoe UI,Microsoft YaHei UI,Microsoft YaHei">
+
+    <StackPanel>
+        <Grid Margin="0,0,0,6">
+            <TextBlock Text="{Binding SettingsTitle, Source={x:Static loc:Strings.Instance}}" FontSize="14"
+                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+            <Button HorizontalAlignment="Right" Style="{StaticResource IconButtonStyle}"
+                    Command="{Binding ToggleSettingsCommand}"
+                    ToolTip="{Binding Close, Source={x:Static loc:Strings.Instance}}">
+                <Path Style="{StaticResource PathIconStroke}" Width="16" Height="16" Data="{DynamicResource Icon.Close}" />
+            </Button>
+        </Grid>
+
+        <!-- 语言 -->
+        <Grid Margin="0,12,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="{Binding InterfaceLanguage, Source={x:Static loc:Strings.Instance}}" FontSize="13"
+                           Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="{Binding LanguageSubtitle, Source={x:Static loc:Strings.Instance}}" FontSize="11"
+                           Margin="0,2,0,0" Foreground="{DynamicResource Text3Brush}" />
+            </StackPanel>
+            <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1" Margin="0,10,0,0" IsHitTestVisible="False" />
+            <Border Grid.Row="0" Grid.Column="1" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="4" VerticalAlignment="Center" Margin="12,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton Style="{StaticResource SegmentedToggleStyle}" Content="中文"
+                                  IsChecked="{Binding IsChinese, Mode=TwoWay}" />
+                    <ToggleButton Style="{StaticResource SegmentedToggleStyle}" Content="English"
+                                  IsChecked="{Binding IsEnglish, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 深色主题 -->
+        <Grid Margin="0,20,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="{Binding DarkTheme, Source={x:Static loc:Strings.Instance}}" FontSize="13"
+                           Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="{Binding ThemeSubtitle, Source={x:Static loc:Strings.Instance}}" FontSize="11"
+                           Margin="0,2,0,0" Foreground="{DynamicResource Text3Brush}" />
+            </StackPanel>
+            <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1" Margin="0,10,0,0" IsHitTestVisible="False" />
+            <CheckBox Grid.Row="0" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                      IsChecked="{Binding IsDarkTheme, Mode=TwoWay}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <!-- 启动时自动播放 -->
+        <Grid Margin="0,20,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="{Binding AutoPlay, Source={x:Static loc:Strings.Instance}}" FontSize="13"
+                           Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="{Binding AutoPlaySubtitle, Source={x:Static loc:Strings.Instance}}" FontSize="11"
+                           Margin="0,2,0,0" Foreground="{DynamicResource Text3Brush}" />
+            </StackPanel>
+            <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1" Margin="0,10,0,0" IsHitTestVisible="False" />
+            <CheckBox Grid.Row="0" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                      IsChecked="{Binding AutoPlayOnStartup, Mode=TwoWay}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <!-- 关闭应用后继续播放：最后一项无分隔线 -->
+        <Grid Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding BackgroundPlay, Source={x:Static loc:Strings.Instance}}" FontSize="13"
+                           Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="{Binding BackgroundPlaySubtitle, Source={x:Static loc:Strings.Instance}}" FontSize="11"
+                           Margin="0,2,0,0" Foreground="{DynamicResource Text3Brush}" />
+            </StackPanel>
+            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                      IsChecked="{Binding KeepPlayingInBackground, Mode=TwoWay}" VerticalAlignment="Center"
+                      Margin="12,0,0,0" />
+        </Grid>
+    </StackPanel>
+</UserControl>
