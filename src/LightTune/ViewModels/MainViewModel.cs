@@ -261,6 +261,10 @@ namespace LightTune.ViewModels
                 Raise(nameof(ToastText));
                 if (!string.IsNullOrEmpty(_toastText))
                 {
+                    // 普通提示一闪而过；缺少系统播放组件这类提示要留够阅读时间。
+                    _toastTimer.Interval = _toastText.Length > 24
+                        ? TimeSpan.FromSeconds(5)
+                        : TimeSpan.FromMilliseconds(1200);
                     _toastTimer.Stop();
                     _toastTimer.Start();
                 }
@@ -450,7 +454,7 @@ namespace LightTune.ViewModels
 
             if (_window != null)
             {
-                PlaybackService.Instance.Attach(_window.Player);
+                PlaybackService.Instance.Attach();
                 TrayService.Instance.Initialize(_window, TogglePlay, ExitApp);
             }
 
@@ -539,7 +543,20 @@ namespace LightTune.ViewModels
 
         private void OnMediaFailed(string error)
         {
-            ToastText = "Media error: " + error;
+            ToastText = IsMediaEngineMissing(error)
+                ? Strings.Instance.MediaEngineMissing
+                : Strings.Instance.MediaErrorPrefix + (error ?? string.Empty);
+        }
+
+        /// <summary>
+        /// libVLC 原生库缺失或加载失败时，给出可操作的中文/英文提示。
+        /// </summary>
+        private static bool IsMediaEngineMissing(string error)
+        {
+            if (string.IsNullOrEmpty(error)) return false;
+            return error.IndexOf("libVLC", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   error.IndexOf("libvlc", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   error.IndexOf("DllNotFound", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void RestoreLastPlayback()

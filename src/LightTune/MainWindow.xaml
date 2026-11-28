@@ -127,13 +127,6 @@
 
         <!-- 波纹层 -->
         <Canvas x:Name="RippleLayer" Grid.RowSpan="3" Panel.ZIndex="50" IsHitTestVisible="False" />
-
-        <!-- 隐藏而非折叠：Collapsed 的 MediaElement 不在视觉树中，首次启动时不会初始化媒体管线，
-             导致第一次打开歌曲没有 MediaOpened、也就不会自动播放。Hidden 保持已加载但不显示。 -->
-        <MediaElement x:Name="Player" x:FieldModifier="public" Visibility="Hidden"
-                      IsHitTestVisible="False" Width="1" Height="1"
-                      HorizontalAlignment="Left" VerticalAlignment="Top"
-                      LoadedBehavior="Manual" UnloadedBehavior="Manual" />
     </Grid>
     </Border>
 </Window>

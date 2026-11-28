@@ -67,6 +67,7 @@ namespace LightTune
         protected override void OnExit(ExitEventArgs e)
         {
             _viewModel?.SaveState();
+            PlaybackService.Instance.Dispose();
             TrayService.Instance.Dispose();
             if (_isPrimaryInstance && _singleInstanceMutex != null)
             {

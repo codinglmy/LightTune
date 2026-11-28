@@ -15,6 +15,8 @@
     <LangVersion>7.3</LangVersion>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <!-- 只分发 x86/x64 原生库；ARM64 版本当前用不到，避免发布包无谓增大。 -->
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <Win32Manifest>app.manifest</Win32Manifest>
@@ -59,6 +61,8 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <PlatformTarget>x86</PlatformTarget>
+    <VlcWindowsX86Enabled>true</VlcWindowsX86Enabled>
+    <VlcWindowsX64Enabled>false</VlcWindowsX64Enabled>
   </PropertyGroup>
 
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
@@ -68,6 +72,8 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <PlatformTarget>x86</PlatformTarget>
+    <VlcWindowsX86Enabled>true</VlcWindowsX86Enabled>
+    <VlcWindowsX64Enabled>false</VlcWindowsX64Enabled>
   </PropertyGroup>
   <PropertyGroup>
     <ManifestCertificateThumbprint>4247B3AF5D4C54904254B647CF1D9CBDB69C5FD6</ManifestCertificateThumbprint>
@@ -96,6 +102,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.118" />
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml">

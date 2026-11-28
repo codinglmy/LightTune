@@ -10,16 +10,16 @@
 |---|---|
 | 目标系统 | Windows 7 SP1 / Windows 10 / Windows 11 |
 | 技术栈 | .NET Framework 4.8 + WPF（不使用 .NET Core / .NET 6+ 专有 API） |
-| 工程形态 | 经典 `.csproj` + `LightTune.sln`，依赖 `System.Data.SQLite.Core 1.0.118`（PackageReference） |
+| 工程形态 | 经典 `.csproj` + `LightTune.sln`，依赖 `System.Data.SQLite.Core 1.0.118`、`LibVLCSharp 3.10.2`、`VideoLAN.LibVLC.Windows 3.0.24`（PackageReference） |
 | 视觉基线 | Material Design 2 风格；图标全部为 `Path` 几何，不依赖 Segoe MDL2 图标字体 |
 | 窗口尺寸 | 横屏 920×560、竖屏 420×680；横屏最小 800×520、竖屏最小 420×680（逻辑像素） |
 | 音乐来源 | 用户本地文件；默认读应用目录下 `music/`，支持文件/目录拖入，不内置示例曲目 |
 | 数据持久化 | 应用目录下单个 `LightTune.db`（SQLite），存放设置、曲目、歌单与关联 |
 | 渲染方式 | 纯 WPF 原生控件与矢量图形；无毛玻璃、窗口圆角、Composition API、WinUI/UWP 控件 |
-| 解码边界 | 使用 `MediaElement`，Win7 原生稳定支持 MP3/WAV/AAC；FLAC/APE 不在当前支持范围 |
+| 解码边界 | 使用 libVLC 播放内核，原生库随程序分发，不依赖目标系统 Windows Media Player / 媒体功能包；支持 MP3/WAV/AAC/FLAC/OGG 等常见格式 |
 | DPI | `app.manifest` 声明 DPI 感知（PerMonitorV2，旧系统回退 PMv1） |
 
-**发布注意**：数据库写在 exe 同目录，发布目录必须可写；`x64\SQLite.Interop.dll` 与 `x86\SQLite.Interop.dll` 必须随程序一同分发，不能删除。
+**发布注意**：数据库写在 exe 同目录，发布目录必须可写；`x64\SQLite.Interop.dll` 与 `x86\SQLite.Interop.dll` 必须随程序一同分发，不能删除。播放内核改为 libVLC 后，必须把整个 `libvlc\` 目录随程序分发（x86 版为 `libvlc\win-x86\`，Any CPU 版含 `libvlc\win-x64\`），不再依赖系统 Windows Media Player / 媒体功能包。
 
 ---
 
@@ -210,11 +210,11 @@ LightTune/
 │  ├─ Resources/
 │  │  ├─ Icons.xaml                  # Path 几何图标
 │  │  └─ Styles.xaml                 # 全局样式与右键菜单样式
-│  ├─ Localization/Strings.cs        # 中英文词条（87 条，一一对应）
+│  ├─ Localization/Strings.cs        # 中英文词条（88 条，一一对应）
 │  ├─ Models/                        # TrackItem / PlaylistItem
 │  ├─ Services/
 │  │  ├─ DatabaseService.cs          # SQLite 读写与迁移
-│  │  ├─ PlaybackService.cs          # MediaElement 封装、进度与事件
+│  │  ├─ PlaybackService.cs          # libVLC 封装、进度与事件
 │  │  ├─ ThemeService.cs             # 主题画刷与 240ms 插值
 │  │  ├─ TrayService.cs              # 托盘图标与菜单
 │  │  ├─ RippleService.cs            # 光圈
@@ -233,10 +233,11 @@ LightTune/
 ## 7. 构建与发布
 
 - 使用 **Visual Studio 2022 Community** 打开 `LightTune.sln`，需勾选 `.NET Framework 4.8 目标包`。
-- 生成 Release 后，发布目录需包含：`LightTune.exe`、`System.Data.SQLite.dll`、`x64\SQLite.Interop.dll`、`x86\SQLite.Interop.dll`。
+- 生成 Release 后，发布目录需包含：`LightTune.exe`、`LibVLCSharp.dll`、`System.Data.SQLite.dll`、`x64\SQLite.Interop.dll`、`x86\SQLite.Interop.dll`，以及整个 `libvlc\` 目录。
 - `LightTune.db` 由程序首次启动在 exe 同目录自动创建，**不要把带测试数据的 db 一并发布**。
 - 程序会自动创建空的 `music/`，用户把歌曲放进去即可；也可直接拖入文件/目录。
 - Win7 目标机器需预装 .NET Framework 4.8 运行时。
+- 播放内核已内置 libVLC，目标机器无需安装 Windows Media Player / 媒体功能包；libVLC 原生库必须随程序一起分发。
 
 ---
 
@@ -256,12 +257,13 @@ LightTune/
 - [ ] 详情页黑胶旋转、频谱跳动、歌名长标题无缝滚动
 - [ ] 明暗主题切换平滑无异常；中英文切换覆盖完整
 - [ ] 横竖屏切换无动画、右边缘固定；两种方向下均无焦点虚线框
+- [ ] 在缺少 Windows Media Player / 媒体功能包的系统上，解压后可直接播放（libVLC 原生库完整）
 
 ---
 
 ## 9. 暂缓项
 
-- FLAC/APE 等格式的原生解码方案（需第三方库）
+- APE 等更小众格式的解码支持（libVLC 已覆盖 MP3/WAV/AAC/FLAC/OGG 等常见格式）
 - 真实音频数据驱动的可视化（当前频谱为模拟跳动）
 - 播放队列管理
 - 专辑封面与元数据编辑

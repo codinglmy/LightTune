@@ -78,6 +78,8 @@ namespace LightTune.Localization
             { "playlistCleared", "已清空「{0}」" },
             { "playlistDeleted", "已删除「{0}」" },
             { "trackRemoved", "已从清单移除" },
+            { "mediaErrorPrefix", "播放失败：" },
+            { "mediaEngineMissing", "播放内核加载失败，请确认发布包中的 libvlc 目录完整。" },
             { "songsAddedToPlaylist", "已添加 {0} 首歌曲到「{1}」" },
             { "addSongsTitle", "选择歌曲文件" },
             { "addFolderTitle", "选择包含歌曲的文件夹" },
@@ -169,6 +171,8 @@ namespace LightTune.Localization
             { "playlistCleared", "Cleared {0}" },
             { "playlistDeleted", "Deleted {0}" },
             { "trackRemoved", "Removed from list" },
+            { "mediaErrorPrefix", "Playback error: " },
+            { "mediaEngineMissing", "Playback engine failed to load. Ensure the libvlc folder is complete." },
             { "songsAddedToPlaylist", "Added {0} tracks to {1}" },
             { "addSongsTitle", "Select audio files" },
             { "addFolderTitle", "Select a folder containing audio files" },
@@ -273,6 +277,8 @@ namespace LightTune.Localization
         public string PlaylistClearedFormat => T("playlistCleared");
         public string PlaylistDeletedFormat => T("playlistDeleted");
         public string TrackRemoved => T("trackRemoved");
+        public string MediaErrorPrefix => T("mediaErrorPrefix");
+        public string MediaEngineMissing => T("mediaEngineMissing");
         public string SongsAddedToPlaylistFormat => T("songsAddedToPlaylist");
         public string AddSongsTitle => T("addSongsTitle");
         public string AddFolderTitle => T("addFolderTitle");
