@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows;
 using System.Windows.Forms;
 using LightTune.Localization;
@@ -84,6 +85,22 @@ namespace LightTune.Services
 
         private static Icon CreateIcon()
         {
+            // 优先使用与应用图标相同的 App.ico（随 exe 一起输出），保证任务栏/托盘一致；
+            // 文件缺失时回退到代码绘制的占位图标，避免托盘完全没有图标。
+            try
+            {
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App.ico");
+                if (File.Exists(path))
+                {
+                    var fileIcon = new Icon(path, 16, 16);
+                    return fileIcon;
+                }
+            }
+            catch
+            {
+                // 文件损坏或尺寸不受支持时走下面的回退。
+            }
+
             using (var bitmap = new Bitmap(16, 16))
             {
                 using (var graphics = Graphics.FromImage(bitmap))

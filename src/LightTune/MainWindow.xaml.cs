@@ -21,6 +21,8 @@ namespace LightTune
         // 窗口边缘 6 物理像素内不交给非客户区处理， Prevent 任何拖动缩放。
         private const int EdgeThickness = 6;
         private const uint MonitorDefaultToNearest = 0x00000002;
+        // 与 App 中同名的注册消息：第二个实例启动时广播，主实例收到后显示界面。
+        private static readonly int WmShowMainWindow = RegisterWindowMessage("LightTune_ShowMainWindow");
 
         private bool _detailBusy;
         private bool _closingHandled;
@@ -100,6 +102,14 @@ namespace LightTune
 
         private static IntPtr WindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            // 已有实例收到第二实例的「显示界面」广播：把窗口唤回前台（隐藏在托盘时也有效）。
+            if (WmShowMainWindow != 0 && msg == WmShowMainWindow)
+            {
+                TrayService.Instance.ShowWindow();
+                handled = true;
+                return IntPtr.Zero;
+            }
+
             // 双击标题栏时 Windows 会发 WM_NCLBUTTONDBLCLK(HTCAPTION)，默认处理会最大化/还原。
             // 这里吞掉它，只保留右上角按钮作为切换入口；窗口拖动等其他非客户区消息不受影响。
             if (msg == WmNcLButtonDblClk && wParam.ToInt64() == HtCaption)
@@ -138,6 +148,9 @@ namespace LightTune
 
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern int RegisterWindowMessage(string lpString);
 
         private static void ApplyWorkArea(IntPtr hwnd, IntPtr lParam)
         {

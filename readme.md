@@ -22,20 +22,41 @@
 
 用 VS2022 打开项目根目录的 `LightTune.sln`，选择 Debug 或 Release，直接生成即可。首次生成会自动从 NuGet 还原依赖。
 
-## 运行与发布
+## 编译并发布给他人
 
-生成后的程序目录需包含：
+### 1. 生成 Release 版本
 
-- `LightTune.exe`
+1. 用 VS2022 打开项目根目录的 `LightTune.sln`。
+2. 工具栏把配置切到 **`Release`**。
+3. 平台二选一：
+   - **`Any CPU`**（默认）：输出在 `src\LightTune\bin\Release\`，程序随系统位数运行（32 位系统跑 32 位、64 位系统跑 64 位）。
+   - **`x86`**（只发 32 位版）：输出在 `src\LightTune\bin\x86\Release\`，程序始终是 32 位，兼容所有环境。
+4. 菜单「生成 → 重新生成解决方案」（Ctrl+Shift+B）。首次生成会自动从 NuGet 还原 `System.Data.SQLite.Core`。
+
+### 2. 整理发布目录
+
+按你选的平台打开对应输出目录（`bin\Release\` 或 `bin\x86\Release\`），把下面这些文件 / 目录复制到一个新建的空文件夹（例如 `LightTune-1.0\`）：
+
+- `LightTune.exe`（主程序，已内置应用图标）
+- `App.ico`（托盘图标，**必须一起带**）
 - `System.Data.SQLite.dll`
-- `x64\SQLite.Interop.dll`
-- `x86\SQLite.Interop.dll`
+- `x86\SQLite.Interop.dll`（**任何情况都要带**）
+- `x64\SQLite.Interop.dll`（**仅 Any CPU 版需要**；如果只发 x86 32 位版，可以不带）
 
-说明：
+如果目录里还有 `LightTune.exe.config`（程序集绑定重定向），也一起带上。`LightTune.pdb` 只是调试符号，可以不带。**不要**把自己机器上的 `LightTune.db` 和 `music\` 里的歌曲复制进去（隐私 + 体积）。最后把整个文件夹压成 ZIP 发送。
 
-- 数据库 `LightTune.db` 由程序**首次启动时在 exe 同目录自动创建**，因此发布目录必须是可写目录（不要放到 `Program Files` 等受保护位置，也不要把带个人数据的 db 一起发布）。
-- 程序会自动创建空的 `music/` 目录，把歌曲放进去即可；也可在运行中直接拖入文件 / 目录。发布包默认不含任何音乐文件。
-- SQLite 的 x64 / x86 互操作 DLL 由 NuGet 自动生成，发布时不要删除。
+### 3. 对方如何使用
+
+- 解压到**可写目录**，例如 `D:\LightTune` 或 `%LOCALAPPDATA%\LightTune`。**不要放进 `Program Files`**——程序要在 exe 同目录创建数据库，受保护目录会写入失败。
+- 双击 `LightTune.exe` 运行；首次启动会自动创建 `LightTune.db` 和空的 `music\`。
+- 把歌曲放进 `music\`，或在应用内直接拖入文件 / 目录。
+- 系统要求：Windows 10 1903+ / Windows 11 已内置 .NET Framework 4.8；Windows 7 SP1 需先安装 [.NET Framework 4.8 运行时](https://dotnet.microsoft.com/download/dotnet-framework/net48)。
+
+### 4. 发布前自检
+
+把整理好的文件夹复制到另一个全新路径（并删掉其中的 `LightTune.db`）再运行一次，确认：能正常启动、能扫描到 `music\` 里的歌、数据库自动重建、托盘图标出现。
+
+> 不建议用 VS 的「发布 → ClickOnce」：它默认安装到受保护 / 隔离目录，而本程序要求 exe 同目录可写，容易出现数据库无法保存的问题。直接分发 `bin\Release` 整理后的文件夹最稳妥。
 
 ## 目录结构
 

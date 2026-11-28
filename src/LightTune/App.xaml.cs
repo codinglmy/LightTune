@@ -1,4 +1,6 @@
 using System;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows;
 using LightTune.Localization;
 using LightTune.Services;
@@ -9,9 +11,27 @@ namespace LightTune
     public partial class App : Application
     {
         private MainViewModel _viewModel;
+        private static Mutex _singleInstanceMutex;
+        private bool _isPrimaryInstance;
+        private const string SingleInstanceMutexName = @"Local\LightTune_SingleInstance_Mutex";
+        private const string ShowWindowMessageName = "LightTune_ShowMainWindow";
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            // 单实例检测：命名 Mutex 在同一用户会话内唯一。若已有实例持有，
+            // 广播一条自定义消息让它把界面显示出来，然后立即退出当前实例。
+            bool createdNew;
+            _singleInstanceMutex = new Mutex(true, SingleInstanceMutexName, out createdNew);
+            _isPrimaryInstance = createdNew;
+            if (!createdNew)
+            {
+                int msg = RegisterWindowMessage(ShowWindowMessageName);
+                if (msg != 0)
+                    PostMessage(new IntPtr(0xFFFF), msg, IntPtr.Zero, IntPtr.Zero); // HWND_BROADCAST
+                Shutdown();
+                return;
+            }
+
             DatabaseService.Instance.Initialize();
             ThemeService.Instance.Initialize();
             Strings.Instance.SetLanguage(DatabaseService.Instance.GetSetting("Language", "zh"));
@@ -38,10 +58,22 @@ namespace LightTune
             window.Top = area.Top + Math.Max(0, (area.Height - height) / 2);
         }
 
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern int RegisterWindowMessage(string lpString);
+
+        [DllImport("user32.dll")]
+        private static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
         protected override void OnExit(ExitEventArgs e)
         {
             _viewModel?.SaveState();
             TrayService.Instance.Dispose();
+            if (_isPrimaryInstance && _singleInstanceMutex != null)
+            {
+                try { _singleInstanceMutex.ReleaseMutex(); } catch { }
+                _singleInstanceMutex.Dispose();
+                _singleInstanceMutex = null;
+            }
             base.OnExit(e);
         }
     }
