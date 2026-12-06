@@ -237,6 +237,17 @@ namespace LightTune.ViewModels
             _playlistTrackIds = _playlistIndex >= 0 && _playlistIndex < _playlists.Count
                 ? new HashSet<int>(DatabaseService.Instance.GetPlaylistTrackIds(_playlists[_playlistIndex].Id))
                 : new HashSet<int>();
+            RefreshVisibleTracks();
+        }
+
+        /// <summary>按当前歌单重新编号可见曲目（从 1 开始），再刷新列表。</summary>
+        private void RefreshVisibleTracks()
+        {
+            int number = 1;
+            foreach (TrackItem track in _tracks)
+            {
+                if (_playlistTrackIds.Contains(track.Id)) track.Index = number++;
+            }
             _tracksView?.Refresh();
         }
 
@@ -248,7 +259,7 @@ namespace LightTune.ViewModels
                 if (_searchText == value) return;
                 _searchText = value ?? string.Empty;
                 Raise(nameof(SearchText));
-                _tracksView?.Refresh();
+                RefreshVisibleTracks();
             }
         }
 
@@ -707,64 +718,93 @@ namespace LightTune.ViewModels
             PlaylistIndex = index;
         }
 
-        /// <summary>把拖入的文件/目录导入曲库并加入当前歌单，返回实际新增数量。</summary>
-        public int AddFiles(IEnumerable<string> paths)
+        /// <summary>切换到指定歌单并立刻播放当前可见列表中的第一首曲目。</summary>
+        public void OpenAndPlayPlaylist(PlaylistItem playlist)
+        {
+            if (playlist == null) return;
+            int index = _playlists.IndexOf(playlist);
+            if (index < 0) return;
+
+            PlaylistIndex = index;
+            var visible = VisibleTracks();
+            if (visible.Count > 0) PlayTrack(visible[0]);
+        }
+
+        /// <summary>把文件/目录展开并导入曲库，返回所有解析到的曲目（含曲库中原本已存在的）。</summary>
+        private List<TrackItem> ImportFiles(IEnumerable<string> paths)
         {
             var files = LibraryScanner.ExpandFiles(paths);
+            var result = new List<TrackItem>();
+            if (files.Count == 0) return result;
+
             var db = DatabaseService.Instance;
             var existing = db.LoadTracks();
-            var fresh = new List<TrackItem>();
-
             foreach (string file in files)
             {
-                if (_tracks.Any(t => string.Equals(t.FilePath, file, StringComparison.OrdinalIgnoreCase))) continue;
-
-                string title = Path.GetFileNameWithoutExtension(file);
-                TrackRecord record = existing.FirstOrDefault(t =>
+                var track = _tracks.FirstOrDefault(t =>
                     string.Equals(t.FilePath, file, StringComparison.OrdinalIgnoreCase));
-                double duration = record?.DurationSeconds ?? 0;
-                if (duration <= 0) duration = DurationReader.ReadSeconds(file);
-
-                int id = db.UpsertTrack(file, title, duration);
-                db.UnmarkPathRemoved(file);
-                var track = new TrackItem
+                if (track == null)
                 {
-                    Id = id,
-                    Index = _tracks.Count + 1,
-                    FilePath = file,
-                    Title = title,
-                    DurationSeconds = duration
-                };
-                _tracks.Add(track);
-                fresh.Add(track);
+                    string title = Path.GetFileNameWithoutExtension(file);
+                    TrackRecord record = existing.FirstOrDefault(t =>
+                        string.Equals(t.FilePath, file, StringComparison.OrdinalIgnoreCase));
+                    double duration = record?.DurationSeconds ?? 0;
+                    if (duration <= 0) duration = DurationReader.ReadSeconds(file);
+
+                    int id = db.UpsertTrack(file, title, duration);
+                    track = new TrackItem
+                    {
+                        Id = id,
+                        Index = _tracks.Count + 1,
+                        FilePath = file,
+                        Title = title,
+                        DurationSeconds = duration
+                    };
+                    _tracks.Add(track);
+                }
+                // 用户显式重新加入时，取消移除标记，重启后允许被扫描回来。
+                db.UnmarkPathRemoved(file);
+                result.Add(track);
+            }
+            return result;
+        }
+
+        /// <summary>把拖入的文件/目录导入曲库并加入当前歌单，返回实际加入当前歌单的数量。</summary>
+        public int AddFiles(IEnumerable<string> paths)
+        {
+            var tracks = ImportFiles(paths);
+            if (tracks.Count == 0)
+            {
+                ToastText = Strings.Instance.DropNoAudio;
+                return 0;
             }
 
             PlaylistItem current = CurrentPlaylist();
             if (current == null)
             {
-                if (fresh.Count > 0) ToastText = Strings.Instance.CreatePlaylistFirst;
-                return fresh.Count;
+                ToastText = Strings.Instance.CreatePlaylistFirst;
+                return 0;
             }
 
-            int inPlaylist = 0;
-            foreach (var track in fresh)
+            int added = 0;
+            var db = DatabaseService.Instance;
+            foreach (var track in tracks)
             {
                 if (!db.AddTrackToPlaylist(current.Id, track.Id)) continue;
                 _playlistTrackIds.Add(track.Id);
-                inPlaylist++;
+                added++;
             }
-            if (inPlaylist > 0)
+            if (added > 0)
             {
-                current.ItemCount += inPlaylist;
+                current.ItemCount += added;
                 current.Refresh();
+                RefreshVisibleTracks();
             }
-
-            _tracksView?.Refresh();
             Raise(nameof(LibraryCountText));
-            ToastText = fresh.Count > 0
-                ? string.Format(CultureInfo.CurrentCulture, Strings.Instance.DropAddedFormat, fresh.Count)
-                : Strings.Instance.DropNoAudio;
-            return fresh.Count;
+            ToastText = added > 0
+                ? string.Format(CultureInfo.CurrentCulture, Strings.Instance.DropAddedFormat, added)
+                : string.Format(CultureInfo.CurrentCulture, Strings.Instance.PlaylistExistsFormat, current.DisplayName);
+            return added;
         }
 
         private PlaylistItem CurrentPlaylist()
@@ -785,7 +825,7 @@ namespace LightTune.ViewModels
                 if (ReferenceEquals(playlist, CurrentPlaylist()))
                 {
                     _playlistTrackIds.Add(track.Id);
-                    _tracksView?.Refresh();
+                    RefreshVisibleTracks();
                 }
                 Raise(nameof(LibraryCountText));
                 ToastText = string.Format(CultureInfo.CurrentCulture, Strings.Instance.PlaylistAddedFormat, playlist.DisplayName);
@@ -821,7 +861,7 @@ namespace LightTune.ViewModels
             }
             // 当前歌单始终是移动来源，移除后立刻从可见列表消失。
             _playlistTrackIds.Remove(track.Id);
-            _tracksView?.Refresh();
+            RefreshVisibleTracks();
 
             target.ItemCount++;
             target.Refresh();
@@ -866,46 +906,22 @@ namespace LightTune.ViewModels
             ToastText = string.Format(CultureInfo.CurrentCulture, Strings.Instance.PlaylistCreatedFormat, name);
         }
 
-        /// <summary>把选中的文件/目录导入曲库，并加入指定歌单。</summary>
-        public void AddFilesToPlaylist(IEnumerable<string> paths, PlaylistItem playlist)
+        /// <summary>把选中的文件/目录导入曲库，并加入指定歌单，返回实际加入的数量。</summary>
+        public int AddFilesToPlaylist(IEnumerable<string> paths, PlaylistItem playlist)
         {
-            if (playlist == null) return;
-            var files = LibraryScanner.ExpandFiles(paths);
-            if (files.Count == 0)
+            if (playlist == null) return 0;
+
+            var tracks = ImportFiles(paths);
+            if (tracks.Count == 0)
             {
                 ToastText = Strings.Instance.DropNoAudio;
-                return;
+                return 0;
             }
 
-            var db = DatabaseService.Instance;
-            var existing = db.LoadTracks();
             int newInPlaylist = 0;
-
-            foreach (string file in files)
+            var db = DatabaseService.Instance;
+            foreach (var track in tracks)
             {
-                var track = _tracks.FirstOrDefault(t =>
-                    string.Equals(t.FilePath, file, StringComparison.OrdinalIgnoreCase));
-                if (track == null)
-                {
-                    string title = Path.GetFileNameWithoutExtension(file);
-                    TrackRecord record = existing.FirstOrDefault(t =>
-                        string.Equals(t.FilePath, file, StringComparison.OrdinalIgnoreCase));
-                    double duration = record?.DurationSeconds ?? 0;
-                    if (duration <= 0) duration = DurationReader.ReadSeconds(file);
-
-                    int id = db.UpsertTrack(file, title, duration);
-                    db.UnmarkPathRemoved(file);
-                    track = new TrackItem
-                    {
-                        Id = id,
-                        Index = _tracks.Count + 1,
-                        FilePath = file,
-                        Title = title,
-                        DurationSeconds = duration
-                    };
-                    _tracks.Add(track);
-                }
-
                 if (db.AddTrackToPlaylist(playlist.Id, track.Id)) newInPlaylist++;
             }
 
@@ -924,6 +940,7 @@ namespace LightTune.ViewModels
                 ? string.Format(CultureInfo.CurrentCulture, Strings.Instance.SongsAddedToPlaylistFormat,
                     newInPlaylist, playlist.DisplayName)
                 : string.Format(CultureInfo.CurrentCulture, Strings.Instance.PlaylistExistsFormat, playlist.DisplayName);
+            return newInPlaylist;
         }
 
         public void ClearPlaylist(PlaylistItem playlist)
@@ -981,7 +998,7 @@ namespace LightTune.ViewModels
                 current.Refresh();
             }
             if (ReferenceEquals(_selectedTrack, track)) SelectedTrack = null;
-            _tracksView?.Refresh();
+            RefreshVisibleTracks();
             Raise(nameof(LibraryCountText));
             ToastText = Strings.Instance.TrackRemoved;
         }

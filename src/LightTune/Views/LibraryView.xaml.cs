@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using LightTune.Localization;
 using LightTune.Models;
 using LightTune.Services;
@@ -25,6 +26,22 @@ namespace LightTune.Views
 
             RippleService.ShowAt(this, e);
             if (DataContext is MainViewModel vm) vm.PlayTrackCommand.Execute(track);
+            e.Handled = true;
+        }
+
+        /// <summary>双击歌单：先切换到该歌单，再立刻播放其中第一首曲目。</summary>
+        private void Playlist_DoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            var vm = DataContext as MainViewModel;
+            if (vm == null || vm.IsCreatingPlaylist) return;
+
+            var container = FindAncestor<ListBoxItem>(e.OriginalSource as DependencyObject);
+            var playlist = container?.DataContext as PlaylistItem
+                           ?? (sender as ListBox)?.SelectedItem as PlaylistItem;
+            if (playlist == null) return;
+
+            RippleService.ShowAt(this, e);
+            vm.OpenAndPlayPlaylist(playlist);
             e.Handled = true;
         }
 
@@ -329,11 +346,15 @@ namespace LightTune.Views
 
         private void NewPlaylistOverlay_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            if (NewPlaylistOverlay.Visibility == Visibility.Visible)
+            if (NewPlaylistOverlay.Visibility != Visibility.Visible) return;
+
+            // 右键菜单关闭时会把焦点抢回去，延迟到输入优先级再聚焦，保证用户直接打字即可。
+            Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (NewPlaylistOverlay.Visibility != Visibility.Visible) return;
                 NewPlaylistNameBox.Focus();
                 NewPlaylistNameBox.SelectAll();
-            }
+            }), DispatcherPriority.Input);
         }
 
         private void NewPlaylistBackdrop_MouseDown(object sender, MouseButtonEventArgs e)

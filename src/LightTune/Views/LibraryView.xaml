@@ -163,7 +163,8 @@
                            FontSize="11" Margin="10,0,0,8" Foreground="{DynamicResource Text3Brush}" />
                 <ListBox Grid.Row="1" x:Name="LandscapePlaylists" Style="{StaticResource PlainListBoxStyle}"
                          AllowDrop="True" ItemsSource="{Binding Playlists}" ItemTemplate="{StaticResource PlaylistTemplate}"
-                         SelectedIndex="{Binding PlaylistIndex, Mode=TwoWay}" />
+                         SelectedIndex="{Binding PlaylistIndex, Mode=TwoWay}"
+                         MouseDoubleClick="Playlist_DoubleClick" />
             </Grid>
             <!-- 纯装饰分隔线，禁用命中测试，避免拖放时抢占目标检测 -->
             <Border Grid.Column="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0"
@@ -256,6 +257,7 @@
                      SelectedIndex="{Binding PlaylistIndex, Mode=TwoWay}" Margin="12,8,12,8"
                      ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                      ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     MouseDoubleClick="Playlist_DoubleClick"
                      PreviewMouseWheel="PortraitPlaylists_MouseWheel">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -342,6 +344,7 @@
         <!-- 新建歌单输入浮层：遮罩不含文字，卡片不加阴影，避免 ClearType 失效导致字体发虚 -->
         <Grid x:Name="NewPlaylistOverlay" Panel.ZIndex="50"
               Visibility="{Binding IsCreatingPlaylist, Converter={StaticResource BoolToVisibility}}"
+              FocusManager.FocusedElement="{Binding ElementName=NewPlaylistNameBox}"
               IsVisibleChanged="NewPlaylistOverlay_IsVisibleChanged">
             <Border Background="#88000000" PreviewMouseDown="NewPlaylistBackdrop_MouseDown" />
             <Border Width="280" Padding="20" CornerRadius="6" HorizontalAlignment="Center" VerticalAlignment="Center"
