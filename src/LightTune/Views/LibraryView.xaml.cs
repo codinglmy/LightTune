@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -17,6 +18,54 @@ namespace LightTune.Views
         public LibraryView()
         {
             InitializeComponent();
+            DataContextChanged += LibraryView_DataContextChanged;
+        }
+
+        private void LibraryView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is MainViewModel oldVm) oldVm.PropertyChanged -= Vm_PropertyChanged;
+            if (e.NewValue is MainViewModel vm) vm.PropertyChanged += Vm_PropertyChanged;
+        }
+
+        private void Vm_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.CurrentTrack))
+                ScrollCurrentTrackIntoView();
+        }
+
+        /// <summary>当前播放曲目不在可视区域内时，把曲目列表滚动到它所在的位置。</summary>
+        private void ScrollCurrentTrackIntoView()
+        {
+            if (!(DataContext is MainViewModel vm)) return;
+            TrackItem track = vm.CurrentTrack;
+            if (track == null) return;
+
+            ListBox list = LandscapeTracks.IsVisible ? LandscapeTracks
+                : PortraitTracks.IsVisible ? PortraitTracks : null;
+            if (list == null || !list.Items.Contains(track)) return;
+            if (IsItemFullyVisible(list, track)) return;
+
+            list.ScrollIntoView(track);
+        }
+
+        private static bool IsItemFullyVisible(ListBox list, object item)
+        {
+            if (!(list.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement container)) return false;
+            if (container.ActualWidth <= 0 || container.ActualHeight <= 0) return false;
+            ScrollViewer viewer = FindScrollViewer(list);
+            if (viewer == null) return false;
+
+            try
+            {
+                Rect bounds = container.TransformToVisual(viewer)
+                    .TransformBounds(new Rect(0, 0, container.ActualWidth, container.ActualHeight));
+                Rect viewport = new Rect(0, 0, viewer.ViewportWidth, viewer.ViewportHeight);
+                return viewport.Contains(bounds);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void Track_DoubleClick(object sender, MouseButtonEventArgs e)

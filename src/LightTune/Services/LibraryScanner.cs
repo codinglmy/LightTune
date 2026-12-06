@@ -27,10 +27,11 @@ namespace LightTune.Services
                 if (string.IsNullOrEmpty(path)) continue;
                 if (Directory.Exists(path))
                 {
-                    IEnumerable<string> found;
+                    string[] found;
                     try
                     {
-                        found = Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories);
+                        // 必须在这里完成枚举：EnumerateFiles 是惰性的，权限异常会在 try 外抛出。
+                        found = Directory.GetFiles(path, "*", SearchOption.AllDirectories);
                     }
                     catch
                     {
@@ -81,7 +82,17 @@ namespace LightTune.Services
 
             // 用户在「清单里移除」的文件仍留在磁盘上，扫描时按排除表跳过，重启后不再出现。
             var removed = new HashSet<string>(db.LoadRemovedPaths(), StringComparer.OrdinalIgnoreCase);
-            var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            string[] allFiles;
+            try
+            {
+                allFiles = Directory.GetFiles(folder, "*", SearchOption.AllDirectories);
+            }
+            catch
+            {
+                // music 目录下存在无权访问的子目录时，跳过扫描而不是让启动崩溃。
+                return result;
+            }
+            var files = allFiles
                 .Where(IsAudioFile)
                 .Where(f => !removed.Contains(f))
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
