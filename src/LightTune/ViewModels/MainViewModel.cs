@@ -1057,6 +1057,15 @@ namespace LightTune.ViewModels
             SavePosition();
             if (CurrentTrack != null)
                 DatabaseService.Instance.SetSetting("LastTrackId", CurrentTrack.Id.ToString(CultureInfo.InvariantCulture));
+
+            // 记住窗口位置；最大化时 Left/Top 不代表用户摆放的位置，不覆盖上次记录。
+            if (_window != null && _window.WindowState != WindowState.Maximized &&
+                !double.IsNaN(_window.Left) && !double.IsInfinity(_window.Left) &&
+                !double.IsNaN(_window.Top) && !double.IsInfinity(_window.Top))
+            {
+                DatabaseService.Instance.SetSetting("WindowLeft", _window.Left.ToString("R", CultureInfo.InvariantCulture));
+                DatabaseService.Instance.SetSetting("WindowTop", _window.Top.ToString("R", CultureInfo.InvariantCulture));
+            }
         }
 
         private void ExitApp()

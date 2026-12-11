@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
@@ -44,7 +45,7 @@ namespace LightTune
             MainWindow = window;
 
             _viewModel.Initialize(window);
-            CenterOnWorkArea(window);
+            RestoreWindowPosition(window);
             window.Show();
         }
 
@@ -56,6 +57,38 @@ namespace LightTune
             double height = double.IsNaN(window.Height) ? window.ActualHeight : window.Height;
             window.Left = area.Left + Math.Max(0, (area.Width - width) / 2);
             window.Top = area.Top + Math.Max(0, (area.Height - height) / 2);
+        }
+
+        /// <summary>有历史位置时按上次位置显示；位置已落在当前虚拟屏幕之外则回退到居中。</summary>
+        private static void RestoreWindowPosition(Window window)
+        {
+            string leftText = DatabaseService.Instance.GetSetting("WindowLeft", string.Empty);
+            string topText = DatabaseService.Instance.GetSetting("WindowTop", string.Empty);
+            if (double.TryParse(leftText, NumberStyles.Float, CultureInfo.InvariantCulture, out double left) &&
+                double.TryParse(topText, NumberStyles.Float, CultureInfo.InvariantCulture, out double top) &&
+                !double.IsNaN(left) && !double.IsInfinity(left) &&
+                !double.IsNaN(top) && !double.IsInfinity(top))
+            {
+                double width = double.IsNaN(window.Width) ? window.ActualWidth : window.Width;
+                double height = double.IsNaN(window.Height) ? window.ActualHeight : window.Height;
+                double margin = 80;
+
+                // VirtualScreen 覆盖所有显示器，且单位是 WPF 逻辑像素，避免多屏 / DPI 缩放下误判。
+                double virtualLeft = SystemParameters.VirtualScreenLeft;
+                double virtualTop = SystemParameters.VirtualScreenTop;
+                double virtualRight = virtualLeft + SystemParameters.VirtualScreenWidth;
+                double virtualBottom = virtualTop + SystemParameters.VirtualScreenHeight;
+                bool visible = left + width - margin >= virtualLeft && left + margin <= virtualRight &&
+                               top + height - margin >= virtualTop && top + margin <= virtualBottom;
+                if (visible)
+                {
+                    window.Left = left;
+                    window.Top = top;
+                    return;
+                }
+            }
+
+            CenterOnWorkArea(window);
         }
 
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
